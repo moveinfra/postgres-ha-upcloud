@@ -43,17 +43,17 @@ WAL is not reaching the bucket. Point-in-time recovery is falling behind, and un
 2. `df -h /var/lib/postgresql`. Under 15% free: fix the archive first; do not delete WAL files by hand.
 3. Object storage outage at the provider: nothing to fix on our side; watch the disk. If it will fill before storage returns, this is the one case to consider `archive_command: /bin/true` through `pctl edit-config`, knowing that it breaks point-in-time recovery until a new full backup is taken.
 
-### PostgresBackupTooOld (critical)
+### PostgresBackupTooOld / PostgresBackupMissing (critical)
 1. On the primary: `sudo systemctl status pg-backup.service` and `sudo journalctl -u pg-backup -n 50`.
 2. Run it by hand: `sudo systemctl start pg-backup.service`.
 3. List what exists: `sudo -u postgres pgbackrest --stanza=main info`.
 
-### PostgresRestoreTestTooOld (critical)
+### PostgresRestoreTestTooOld / PostgresRestoreTestMissing (critical)
 The backups have not been proven for 8 days. On the monitor node:
 
 1. `sudo journalctl -u pg-restore-test -n 80`.
 2. Run it: `sudo systemctl start pg-restore-test.service`.
-3. Out of disk on the monitor node is the usual cause as the database grows: raise `db_disk_gb`.
+3. Out of disk on the monitor node is the usual cause as the database grows: raise `monitor_disk_gb`.
 
 ### PostgresClusterPaused (warning)
 Someone paused Patroni for maintenance and did not resume. `pctl resume`.

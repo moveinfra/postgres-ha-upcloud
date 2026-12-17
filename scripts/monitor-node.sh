@@ -76,11 +76,22 @@ groups:
         for: 10m
         labels: {severity: critical}
         annotations: {summary: "No backup finished in the last 26 hours."}
+      # No metric at all: the comparison above returns nothing and would stay silent.
+      - alert: PostgresBackupMissing
+        expr: absent(pg_backup_last_success_timestamp)
+        for: 26h
+        labels: {severity: critical}
+        annotations: {summary: "No database server has reported a backup for 26 hours."}
       - alert: PostgresRestoreTestTooOld
         expr: time() - pg_restore_test_last_success_timestamp > 8 * 86400
         for: 10m
         labels: {severity: critical}
         annotations: {summary: "No successful restore test in 8 days. The backups are unproven."}
+      - alert: PostgresRestoreTestMissing
+        expr: absent(pg_restore_test_last_success_timestamp)
+        for: 8d
+        labels: {severity: critical}
+        annotations: {summary: "No restore test has ever succeeded. The backups are unproven."}
       - alert: PostgresClusterPaused
         expr: max(patroni_is_paused) == 1
         for: 1h

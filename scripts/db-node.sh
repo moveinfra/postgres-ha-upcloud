@@ -119,7 +119,14 @@ chmod 600 /etc/patroni/*
 cat >/usr/local/bin/pg-bootstrap <<SCRIPT
 #!/bin/bash
 set -euo pipefail
-backups=\$(pgbackrest --stanza=main --output=json info | jq '[.[].backup[]?] | length')
+info=\$(pgbackrest --stanza=main --output=json info)
+# info exits 0 even when it cannot read the bucket; only the status codes say so.
+# 0 = ok, 1 = nothing stored yet, 2 = no backup yet. Anything else: stop, Patroni retries.
+if ! jq -e 'length > 0 and all(.[].repo[].status.code; . <= 2)' <<<"\$info" >/dev/null; then
+  echo "pg-bootstrap: cannot read the bucket, not creating a database: \$info" >&2
+  exit 1
+fi
+backups=\$(jq '[.[].backup[]?] | length' <<<"\$info")
 mkdir -p "$PGDATA"
 chmod 700 "$PGDATA"
 if [ "\$backups" -gt 0 ]; then

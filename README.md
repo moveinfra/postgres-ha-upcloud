@@ -47,7 +47,7 @@ long writes stopped and whether any confirmed row is missing.
 | pgBackRest to UpCloud Object Storage | Full backup weekly, differential daily, every WAL segment within a minute: restore to any second |
 | Encrypted backups | AES-256, key held outside the bucket |
 | Weekly restore test | The newest backup is restored on a separate server, started and read; an alert fires if that has not succeeded for 8 days |
-| Prometheus + Alertmanager | 12 alerts, each one written as a sentence about what is wrong |
+| Prometheus + Alertmanager | 14 alerts, each one written as a sentence about what is wrong |
 | Firewall on every server | SSH from one address range; database only from the private network |
 | Failover drill script | Powers off the primary under load and prints how long writes stopped and whether any confirmed row was lost |
 
